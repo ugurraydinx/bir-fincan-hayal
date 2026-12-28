@@ -2668,10 +2668,10 @@ const GOODS=[
  {k:'kruvasan',n:'Kruvasan',q:6,base:115},{k:'kurabiye',n:'Kurabiye',q:6,base:70},{k:'cheesecake',n:'Cheesecake',q:6,base:210},{k:'brownie',n:'Brownie',q:6,base:160},{k:'pogaca',n:'Poğaça',q:6,base:70}
 ];
 const LOC={
- balat:{n:'Balat ara sokak',rent:300,mult:1,pat:95,cost:0,fav:['turk','cay','latte']},
- sokak:{n:'Kadıköy ara sokak',rent:550,mult:1.1,pat:105,cost:30000,fav:['filtre','flat','latte']},
- cadde:{n:'Alsancak işlek cadde',rent:1100,mult:1.25,pat:65,cost:50000,fav:['americano','buzlu','espresso']},
- avm:{n:'Ankara AVM',rent:1700,mult:1.4,pat:75,cost:80000,fav:['mocha','buzlu','limonata']}
+ balat:{n:'Balat ara sokak',rent:300,mult:1,bas:60,pat:95,cost:0,fav:['turk','cay','latte']},
+ sokak:{n:'Kadıköy ara sokak',rent:550,mult:1.3,bas:45,pat:105,cost:30000,fav:['filtre','flat','latte']},
+ cadde:{n:'Alsancak işlek cadde',rent:1100,mult:1.6,bas:35,pat:65,cost:50000,fav:['americano','buzlu','espresso']},
+ avm:{n:'Ankara AVM',rent:1700,mult:2,bas:25,pat:75,cost:80000,fav:['mocha','buzlu','limonata']}
 };
 const WALLS=[[0xffffff,'Sade krem',0],[0xb9d6c4,'Adaçayı',600],[0xe0a48a,'Kiremit',600],[0xa8bddb,'Boğaz mavisi',900],[0x8f8780,'Antrasit',900]];
 const CHAIRS=[[0xffffff,'Ahşap',0],[0x3a3f45,'Siyah metal',800],[0x8a2f3d,'Bordo kadife',1400],[0x2f5d4a,'Yeşil kadife',1400]];
@@ -2687,7 +2687,7 @@ const SPECIALS=[
  {id:'ece',n:'Ece',gem:35,L:{goz:2,f:true,skin:0xd9a586,hair:0x0d0b0a,style:'pony',top:0x2a2a2e,bottom:0x191a1c,shoes:0xd9d7d0,apron:0x2f4a3c,height:1.73}},
  {id:'arda',n:'Arda',gem:35,L:{goz:4,f:false,skin:0xe4b597,hair:0x7a4a24,style:'short',top:0xd8d2c4,bottom:0x2d4a6b,shoes:0xd9d7d0,apron:0x22293a,height:1.85}}
 ];
-const newShop=(loc,name)=>({loc,name,machine:1,mak:MAK0(),tables:1,wall:0,chair:0,staff:false,owned:{w0:1,c0:1}});
+const newShop=(loc,name)=>({loc,name,machine:1,mak:MAK0(),tables:1,wall:0,chair:0,staff:false,owned:{w0:1,c0:1},ymak:{},sv:1,hz:0,kz:0});
 const shop=()=>G.shops[G.cur];
 const speedMul=()=>G.special?1.1:1;
 /* oyuncu seviyesi: hem servis edilen müşteri hem kazanılan para eşiği geçilince artar */
@@ -2774,9 +2774,9 @@ const HAM={findik:['Fındık şurubu',30,125,24],cilek:['Çilek şurubu',30,125,
  fistik:['Antep fıstığı',5,270,5],altin:['Altın tozu',5,450,5],gulnar:['Gül ve nar özü',5,350,5],safran:['Safran',5,500,5],ejderm:['Ejder meyvesi',5,550,5],imparator:['İmparator çikolatası',5,600,5],gokkusagi:['Gökkuşağı şurubu',5,700,5],gizlim:['Gizli karışım',5,750,5]};
 for(const k in HAM){const [n,q,base,nm]=HAM[k];NORMAL[k]=nm;GOODS.push({k,n,q,base});if(stock[k]===undefined)stock[k]=0}
 for(const k of['acma','borek','simit']){NORMAL[k]=8;if(stock[k]===undefined)stock[k]=0}
-/* yeni makineler: bir kere alınır, bütün şubelerde kullanılır */
+/* yeni makineler: her şube kendi makinesini alır */
 const YMAK={blender:{n:'Blender',l:15,f:3000,ic:'mskcil'},filtre:{n:'Filtre kahve makinesi',l:17,f:4000,ic:'filtre'},coldbrew:{n:'Cold brew tankı',l:19,f:5000,ic:'coldbrew'},sikacak:{n:'Portakal sıkacağı',l:10,f:6000,ic:'portakal'},tost:{n:'Tost makinesi',l:23,f:7500,ic:'tost'},firin:{n:'Fırın',l:25,f:12000,ic:'simit'},dondurma:{n:'Dondurma dolabı',l:27,f:14000,ic:'dondurma'},bubble:{n:'Bubble tea tezgahı',l:30,f:18000,ic:'bbsut'}};
-const ymVar=k=>!!(G.ymak&&G.ymak[k]);
+const ymVar=k=>!!(shop().ymak||{})[k];
 /* seviyeler 30'a kadar sürer; hız ve iş sayısı 5. seviyede en üste ulaşır */
 for(const [i,y] of[[1,'Filtre'],[2,'Mocha'],[3,'Flat'],[4,'Buzlu']])SEVIYE[i].ne=SEVIYE[i].ne.filter(a=>!a.startsWith('Yeni içecek'));
 SEVIYE[4].ne.push('Bundan sonra her seviyede yeni ürün açılır');
@@ -2795,7 +2795,11 @@ if(!G.menu){ // ilk menü; eski kayıtta kazanılmış ürünler ve eldeki seçe
   if(eski){for(const k of['americano','limonata','vanilya','karamel','lf','oat'])M_[k]=1;for(const [k,l] of[['filtre',2],['mocha',3],['flat',4],['buzlu',5]])if(v>=l||A[k])M_[k]=1;if(M_.filtre)G.ymak.filtre=1}
 }
 G.menu.limonata=1; // limonata herkeste baştan açık
-const acik=k=>!!G.menu[k];
+for(const q of G.shops){ // eski kayıt: alınmış makineler var olan şubelerde kalır, ilk şube hesabın seviyesini alır
+  if(!q.ymak)q.ymak={...(G.ymak||{})};
+  if(!q.sv){const b=q.loc==='balat'||G.shops.length===1;q.sv=b?clamp(G.sv||1,1,SV_ENUST):1;q.hz=b?G.hizmet||0:0;q.kz=b?G.kazanc||0:0}
+}
+const acik=k=>!!G.menu[k]&&(!(urunB(k)||{}).mk||ymVar(urunB(k).mk));
 const uygunMu=([k,l])=>l<=sv()&&(!urunB(k).mk||ymVar(urunB(k).mk));
 const bekleyen=()=>ACIL.filter(a=>!acik(a[0])&&uygunMu(a));
 /* kilitli ürünün üstündeki yazı */
@@ -3931,7 +3935,7 @@ const itemName=it=>{
 const EXTRA={syr:15,oat:15,lf:10,dbl:20};
 /* hizmet farkı: çalışan her eleman bütün fiyatlara %10 ekler. Müşterinin sabrını ve gelişini etkilemez */
 const zamY=()=>10*Object.values(G.el||{}).filter(Boolean).length,zamK=()=>1+zamY()/100,zamT=()=>zamY()?'+%'+zamY():'';
-const fiyatK=(d,k,app)=>{const q=app?1-KOM:1,z=zamK();return Math.round(d.p*(d.oz?z:d.tb?Math.max(k/q/z,1)*q*z:k))}; // tb: yazan fiyatın altına inmez, app: kurye komisyonu
+const fiyatK=(d,k,app)=>{const q=app?1-KOM:1,z=zamK()*LOC[shop().loc].mult;return Math.round(d.p*(d.oz?z:d.tb?Math.max(k/q/z,1)*q*z:k))}; // tb: yazan fiyatın altına inmez, app: kurye komisyonu
 const priceK=app=>{const q=shop();return LOC[q.loc].mult*(1+.04*(q.machine-1))*(.92+.14*G.bq)*zamK()*(app?.7:1)};
 // her kalem ayrı yuvarlanır: toplam, tabeladaki fiyatların toplamına eşit olur
 function priceOf(items,app){
@@ -4183,7 +4187,7 @@ function teklifAc(k){
 }
 $('teklif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!tekA)return;audio();const k=tekA;if(b.dataset.t!=='yok'&&!ymAl(k,b.dataset.t==='el'))return;(G.tekl=G.tekl||{})[k]=1;tekA=null;$('teklif').classList.add('hide');save()});
 function ymAl(k,el){
-  if(ymVar(k)||YMAK[k].l>sv()||!ode(YMAK[k].f,el))return false;(G.ymak=G.ymak||{})[k]=1;(G.tekl=G.tekl||{})[k]=1;yeniKur();
+  if(ymVar(k)||YMAK[k].l>sv()||!ode(YMAK[k].f,el))return false;(shop().ymak=shop().ymak||{})[k]=1;(G.tekl=G.tekl||{})[k]=1;yeniKur();
   toast(YMAK[k].n+' dükkana kuruldu',2400);G.acSay=G.hizmet;acilTik(true);showStock();refresh();save();return true;
 }
 /* seviye atlama ve sıradaki ürün */
@@ -4230,7 +4234,7 @@ function posFis(){
 const posTamam=()=>{const a=posIstenen();return Object.keys({...a,...POS.sec}).every(k=>(a[k]||0)===(POS.sec[k]||0))};
 const PG={x:14,y:212,w:264,h:274,a:10}; // ürün kutularının yerleşimi
 function posCiz(){
-  const sig=JSON.stringify([POS.kat,POS.sf,POS.sec,POS.durum,POS.items,priceK(),sv(),Object.keys(G.menu).length,G.ymak]);if(sig===posSig)return;posSig=sig;
+  const sig=JSON.stringify([POS.kat,POS.sf,POS.sec,POS.durum,POS.items,priceK(),sv(),Object.keys(G.menu).length,G.cur,shop().ymak]);if(sig===posSig)return;posSig=sig;
   const map=posEkran.material.map,g=map.image.getContext('2d'),W=1280,H=1060,UI='system-ui,sans-serif',YS='#2f4f41',KR='#f4ead2',KH='#4a2a16',AH='#b98350';
   const kutu=(x,y,w,h,r,c,l,k)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();if(c){g.fillStyle=c;g.fill()}if(l){g.strokeStyle=l;g.lineWidth=k||3;g.stroke()}};
   const yaz=(t,x,y,b,c,al='left',en=9999,f=`700 #px ${UI}`)=>{g.textAlign=al;g.textBaseline='middle';sigYaz(g,t,x,y,b,en,f,c)};
@@ -4320,8 +4324,13 @@ function moveQueue(){
 }
 function disDiz(){disSira.forEach((g,i)=>{const u=g.userData,x=DIS[i];if(u.hx===x)return;u.hx=x;const yakin=Math.abs(g.position.z-DZ)<.15&&Math.abs(g.position.x-x)<.8;go(g,yakin?[[x,DZ]]:[[x+.3,1.8],[x,DZ]],()=>{u.donus=-Math.PI/2})})}
 /* ---------- yoğunluk: geliş hızı, masa ve ayakta sıra ---------- */
-/* geliş aralığı (sn): 1. seviyede 60, her seviyede 1,86 sn kısalır, 30. seviyede 6; altına düşmez */
-const gelis=()=>Math.max(6,(60-(sv()-1)*1.86)*(fayda()===3?2/3:1));
+/* şubenin kendi seviyesi: hesapla aynı eşikler, ama yalnız o şubede servis edilen müşteri ve kazanç sayılır */
+function subeIs(kaz){
+  const q=shop();q.hz++;q.kz+=kaz;let a=0;while(q.sv<SV_ENUST&&q.hz>=SEVIYE[q.sv].m&&q.kz>=SEVIYE[q.sv].p){q.sv++;a=1}
+  if(a&&G.shops.length>1){const y=`🏙️ ${LOC[q.loc].n} şubesi ${q.sv}. seviye oldu`;later(3.6,()=>toast(y,3000))}
+}
+/* geliş aralığı (sn): şubenin başlangıç süresinden 30. seviyede 6'ya eşit adımlarla iner */
+const gelis=()=>{const q=shop(),b=LOC[q.loc].bas;return Math.max(6,(b-(q.sv-1)*(b-6)/(SV_ENUST-1))*(fayda()===3?2/3:1))};
 const AYAK_EN=5;
 const sirada=()=>queue.length+bekle.reduce((a,g)=>a+(g.userData.masa?0:1),0);
 const ayakN=()=>[...queue,...bekle].reduce((a,g)=>a+(g.userData.ayak?1:0),0);
@@ -4367,7 +4376,7 @@ function uygIptal(g){uygSil(g);sonraki();refresh()}
 function uygGonder(g){
   const u=g.userData;if(u.durum!=='hazir')return;const yn=u.yanL&&u.yanL.length;
   u.odeme();if(yn){const c=Math.round(u.paid*.3);G.money-=c;G.today.revenue-=c;u.paid-=c}
-  G.today.customers++;G.hizmet++;G.kazanc+=u.paid;for(const it of u.order){const k=it.food||it.id;G.today.sold[k]=(G.today.sold[k]||0)+1;G.total++}
+  G.today.customers++;G.hizmet++;G.kazanc+=u.paid;subeIs(u.paid);for(const it of u.order){const k=it.food||it.id;G.today.sold[k]=(G.today.sold[k]||0)+1;G.total++}
   artiPara(`+${u.paid} ₺`);toast(yn?`🛵 Kurye yolda. ${u.yanL[0].y}, %30 iade edildi`:`🛵 Kurye yolda · +${u.paid} ₺ (komisyon −${u.brut-u.top} ₺)`,3000);
   u.verildi=1;uygSil(g);kurye(u.canta);checkGoals();seviyeBak();save();refresh();
 }
@@ -4515,7 +4524,7 @@ function teslim(g){
   const by=bayat(u);tip*=1-by; // tepside bekleyen siparişin bahşişi azalır
   if(u.zengin&&tip)tip=Math.max(.3,tip*2.5);const yn=u.yanL&&u.yanL.length?u.yanL[0].y:'';if(yn)tip=0;
   tip=Math.round(u.paid*tip);if(stains.length>3)tip=Math.round(tip/2);
-  G.money+=tip;G.today.tips+=tip;G.today.customers++;G.hizmet++;G.kazanc+=u.paid+tip;
+  G.money+=tip;G.today.tips+=tip;G.today.customers++;G.hizmet++;G.kazanc+=u.paid+tip;subeIs(u.paid+tip);
   for(const it of items){const k=it.food||it.id;G.today.sold[k]=(G.today.sold[k]||0)+1;G.total++}
   const say=yn?yn+' ama neyse.':by>=.6?(u.urun.some(a=>a.userData.tur==='sicak')?'Soğumuş ama neyse, teşekkürler.':'Buzu erimiş ama neyse, teşekkürler.'):r<.3?'Biraz geç oldu ama teşekkürler.':avg>=85?'Harika olmuş, elinize sağlık.':avg>=65?'Güzel olmuş, teşekkürler.':avg>=40?'Fena değil ama daha iyisini içmiştim.':'Bunu içemeyeceğim sanırım.';
   toast(`“${say}”  Puan ${avg}/100${tip?` · Bahşiş ${tip} ₺`:r<.3?' · Geç kaldın, bahşiş yok':yn?' · Yanlış yapıldı, bahşiş yok':by>=.9?' · Çok bekledi, bahşiş yok':''}`,3400);
@@ -5163,7 +5172,7 @@ async function girisYap(p='google'){
 }
 /* giriş sayfasından dönüş */
 /* yeni sürüm denetimi: sayfa telefonda eski kalmışsa kendini yeniler. Yüklerken surum.txt aynı sayı yapılır */
-const SURUM=44;let yeniS=0;
+const SURUM=45;let yeniS=0;
 async function surumBak(){
   if(!SUNA||yeniS)return;
   try{const r=await fetch('surum.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>SURUM))return;
@@ -5586,10 +5595,10 @@ function renderPanel(){
     h+=btn('open',`🏙️ Şubeler (${G.shops.length}/4)`,'sube','wide');
   }else if(panel==='sube'){
     title='Şubeler';const ok=lvl()>=5&&G.total>=150;
-    h=`<p class="kasaP">Paran: <b>${fmt(G.money)} ₺</b> · <b>💎 ${fmt(G.gems)}</b></p>`+G.shops.map((q,i)=>`<div class="mk"><div class="mkO"><b>${q.name}</b><small>${LOC[q.loc].n}</small></div>${i===G.cur?'<span class="tm">Buradasın</span>':btn('switch','Geç',i)}</div>`).join('');
+    h=`<p class="kasaP">Paran: <b>${fmt(G.money)} ₺</b> · <b>💎 ${fmt(G.gems)}</b></p>`+G.shops.map((q,i)=>`<div class="mk"><div class="mkO"><b>${LOC[q.loc].n}</b><small>${q.name}</small><small class="kz">Seviye ${q.sv} · Kira ${fmt(LOC[q.loc].rent)} ₺/gün · Fiyat x${String(LOC[q.loc].mult).replace('.',',')}</small></div>${i===G.cur?'<span class="tm">Buradasın</span>':btn('switch','Geç',i)}</div>`).join('');
     const L=['sokak','cadde','avm'].filter(k=>!G.shops.some(q=>q.loc===k));
     if(L.length&&!ok)h+=`<p>Yeni şube için: Seviye 5 ${lvl()>=5?'✓':`(şu an ${sv()})`} · 150 satış ${G.total>=150?'✓':`(şu an ${G.total})`}</p>`;
-    h+=L.map(k=>`<div class="mk"><div class="mkO"><b>${LOC[k].n}</b><small>Kira ${LOC[k].rent} ₺/gün · kazanç x${LOC[k].mult}</small><small>${k==='sokak'?'Sadık, sabırlı müşteri':k==='cadde'?'Aceleci kalabalık':'Tatlı ve soğuk içecek sever'}</small></div><div class="ikiD sbD"><button data-a="branch" data-x="${k}|tl" class="${ok&&G.money>=LOC[k].cost?'al':'yok'}">₺ ile Al<small>${fmt(LOC[k].cost)} ₺</small></button><button data-a="branch" data-x="${k}|el" class="${ok&&G.gems>=SUBE_EL[k]?'elm':'yok'}">💎 ile Al<small>${fmt(SUBE_EL[k])} elmas</small></button></div></div>`).join('')+'<p>Oyunda toplam 4 şube var.</p>';
+    h+=L.map(k=>`<div class="mk"><div class="mkO"><b>${LOC[k].n}</b><small class="kz">Seviye 1 · Kira ${fmt(LOC[k].rent)} ₺/gün · Fiyat x${String(LOC[k].mult).replace('.',',')}</small><small>${k==='sokak'?'Sadık, sabırlı müşteri':k==='cadde'?'Aceleci kalabalık':'Tatlı ve soğuk içecek sever'}</small></div><div class="ikiD sbD"><button data-a="branch" data-x="${k}|tl" class="${ok&&G.money>=LOC[k].cost?'al':'yok'}">₺ ile Al<small>${fmt(LOC[k].cost)} ₺</small></button><button data-a="branch" data-x="${k}|el" class="${ok&&G.gems>=SUBE_EL[k]?'elm':'yok'}">💎 ile Al<small>${fmt(SUBE_EL[k])} elmas</small></button></div></div>`).join('')+'<p>Oyunda toplam 4 şube var.</p>';
   }else if(panel==='makine'){
     title='Makine dükkanı';h=`<p class="kasaP">Paran: <b>${fmt(G.money)} ₺</b> · <b>💎 ${G.gems}</b></p>`+ymPanel();
     for(const k in MAK){
@@ -5684,11 +5693,11 @@ const ACT={
   switch:x=>{
     if(+x===G.cur||!G.shops[+x])return;if(run||busy){toast('Önce işlemi bitir');return}
     if(G.active&&queue.length+bekle.length+masaL.length+uygL.length&&performance.now()-subeOn>5000){subeOn=performance.now();toast('İçerideki müşteriler gider. Geçmek için yeniden dokun.',4000);return}
-    subeOn=-1e5;G.cur=+x;clearShop();applyShop();spawnT=0;toast(shop().name+' · '+LOC[shop().loc].n)},
+    subeOn=-1e5;G.cur=+x;subeGec();spawnT=0;toast(shop().name+' · '+LOC[shop().loc].n)},
   branch:x=>{const [k,el]=ayir(x);if(G.shops.some(q=>q.loc===k))return;if(lvl()<5||G.total<150){beep(200,.2);toast(`Seviye 5 ve 150 satış gerekli. Şu an seviye ${sv()}, ${G.total} satış.`,3000);return}
     const ek=el?SUBE_EL[k]-G.gems:LOC[k].cost-G.money;if(ek>0){beep(200,.2);toast(el?`Elmasın yetmiyor, ${fmt(ek)} 💎 eksik`:`Paran yetmiyor, ${fmt(ek)} ₺ eksik`,3000);return}if(!ode(LOC[k].cost,el,SUBE_EL[k]))return;
     G.shops.push(newShop(k,'Bir Fincan Hayal'));if(G.active){toast(`${LOC[k].n} şuben açıldı. Gitmek için “Geç”e dokun.`,3500);return}
-    G.cur=G.shops.length-1;clearShop();applyShop();toast('Yeni şube açıldı. Makine, masa ve dekor sıfırdan.',3500)},
+    G.cur=G.shops.length-1;subeGec();toast('Yeni şube açıldı. Makine, masa ve dekor sıfırdan.',3500)},
   bak:id=>{onizle=id==='ben'?'':id;setPreview(true)},
   set:x=>{onizle='';const [k,v]=x.split(':');G.char[k]=k==='style'?v:k==='f'?v==='1':+v;G.special='';setPreview(true)},
   special:x=>{const [id,el]=ayir(x),q=SPECIALS.find(a=>a.id===id);if(G.special===id)G.special='';else{if(!G.specials.includes(id)){if(!ode(q.gem*200,el,q.gem))return;G.specials.push(id)}G.special=id}onizle=null;setPreview(true)},
@@ -5705,6 +5714,7 @@ const ACT={
   },
   newDay:()=>{yeniGun()}
 };
+function subeGec(){clearShop();applyShop();yeniKur();posSig='';menuSig='';updateMenu();if(mode==='bar')view='kasa';refresh()}
 /* masalarda oturan varsa yeni düzen, gün başında kurulur */
 function masaKur(){if(queue.length+bekle.length+masaL.length||SEATS.some(q=>q.used)){masaYen=true;toast('Alındı. Yarın sabah yerine konur.',2600)}else applyShop()}
 function clearShop(){uygSifir();tesGor=false;tesSec=null;topBitir(false);ekipSifir();kirliSil();SEATS.forEach(q=>q.used=false);[...queue,...bekle,...disSira,...masaL].forEach(g=>removeActor(g));masaL.length=queue.length=bekle.length=disSira.length=0;actors.slice().forEach(g=>{if(g.userData.sit){g.userData.sit.onTable.forEach(sil);removeActor(g)}});stains.slice().forEach(m=>{scene.remove(m)});stains.length=0;cust=null;steps=[];si=0;bubble='';custState='gap';resetTools()}
