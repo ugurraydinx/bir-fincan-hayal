@@ -146,7 +146,8 @@ button.need{border-color:#e7a84a;box-shadow:inset 0 0 0 1px #e7a84a}
 .wide.uyeOl{background:linear-gradient(180deg,#ffe08a,#dc9a24);color:#241604;border-color:#fff0c0;font-size:18px;font-weight:900;padding:14px}
 .hspY{margin:0 0 8px;font-size:13px;color:#8fd19a}.hspY.uy{color:#f0c674}
 #yeniS{position:fixed;left:14px;right:14px;top:40%;z-index:9;padding:14px;font-size:16px;font-weight:800;background:#2f8a4e;border:2px solid #8fe0a4;border-radius:14px;color:#fff}#yeniS.hide{display:none}
-#uyg{position:fixed;left:8px;bottom:var(--nb,120px);z-index:4;min-width:112px;padding:8px 12px;text-align:left;background:rgba(10,12,14,.92);color:#fff;border:2px solid #e8731a;border-radius:13px}#uyg.walk{left:auto;right:14px;bottom:148px}#uyg.hide{display:none}#uyg b{display:block;font-size:15px;line-height:1.2}#uyg small{font-size:12px;color:#f0c9a8}#uyg.yeni{background:#e8731a;animation:titre .5s 3}#uyg.yeni small,#uyg.hazir small{color:#fff}#uyg.hazir{background:#2f8a4e;border-color:#8fe0a4}.uyK{padding:10px 0 14px;border-bottom:1px solid #2a2f36}.uyK>b{font-size:17px}.uyK p{margin:6px 0}.uyP{display:flex;justify-content:space-between}.uyK .ikiD{margin-top:10px}
+#uyg{position:fixed;left:8px;bottom:var(--nb,120px);z-index:4;min-width:112px;padding:8px 12px;text-align:left;background:rgba(10,12,14,.92);color:#fff;border:2px solid #e8731a;border-radius:13px}#uyg.walk{left:auto;right:14px;bottom:148px}#uyg.hide{display:none}#uyg b{display:block;font-size:15px;line-height:1.2}#uyg small{font-size:12px;color:#f0c9a8}#uyg.yeni{background:#e8731a;animation:titre .5s 3}#uyg.yeni small,#uyg.hazir small{color:#fff}#uyg.hazir{background:#2f8a4e;border-color:#8fe0a4}.sbD{width:112px}.sbD small{display:block;font-size:12px;font-weight:700}.sbD .al small,.sbD .elm small{color:#fff}
+.uyK{padding:10px 0 14px;border-bottom:1px solid #2a2f36}.uyK>b{font-size:17px}.uyK p{margin:6px 0}.uyP{display:flex;justify-content:space-between}.uyK .ikiD{margin-top:10px}
 #girisK{margin-top:10px}#girisK button{background:#fff;color:#1f1f1f}#girisK small{display:block;margin-top:8px;color:#c3bfb6;text-align:center}.kod{font-size:18px;letter-spacing:.12em;color:#f0c674;user-select:text;-webkit-user-select:text}.arkE{display:flex;gap:8px}.arkE input{flex:1;min-width:0;text-transform:uppercase}.ikB{display:flex;gap:6px}#hspS textarea{width:100%;box-sizing:border-box;border-radius:10px;background:#0f1114;color:#fff;border:1px solid #56606c;padding:8px;font:12px monospace;touch-action:auto}#hspS{position:fixed;inset:0;z-index:14;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}#hspS.hide{display:none}#hspS>div{width:min(100%,340px);background:#1b2026;border:1px solid #56606c;border-radius:18px;padding:18px}#hspS>div>b{font-size:20px}#hspS p{margin:8px 0 12px;color:#c9d0d8;font-size:14px}#hspS button{display:block;width:100%;margin-top:10px;padding:12px;text-align:left;border-radius:12px;background:#2a323b;border:1px solid #56606c;color:#fff}#hspS button b{display:block;font-size:17px}#hspS button small{color:#c9d0d8;font-size:13px}
 #uyeK,#odeme{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}
 #uyeK>div{width:min(100%,340px);background:linear-gradient(180deg,#33260c,#15110a);border:2px solid #f0b840;border-radius:20px;padding:16px 18px 18px;text-align:center;animation:pat .4s cubic-bezier(.2,1.6,.4,1) both}#uyeK .tac{display:block;font-size:48px;line-height:1.1}#uyeK small{font-size:16px;font-weight:700;color:#ffd977}#uyeK h2{margin:4px 0;font-size:25px}#uyeK p{margin:4px 0 12px;font-size:18px}#uyeK .hed{color:#ffe08a;font-weight:800}#uyeK button{width:100%;background:#f0b840;color:#1a1206;font-weight:800;font-size:18px;padding:13px}
@@ -4319,12 +4320,8 @@ function moveQueue(){
 }
 function disDiz(){disSira.forEach((g,i)=>{const u=g.userData,x=DIS[i];if(u.hx===x)return;u.hx=x;const yakin=Math.abs(g.position.z-DZ)<.15&&Math.abs(g.position.x-x)<.8;go(g,yakin?[[x,DZ]]:[[x+.3,1.8],[x,DZ]],()=>{u.donus=-Math.PI/2})})}
 /* ---------- yoğunluk: geliş hızı, masa ve ayakta sıra ---------- */
-/* geliş aralığı (sn): seviye 1'de 45, en üst seviye ve makinelerde 1,2. Makineler ne kadar hızlıysa müşteri o kadar sık gelir */
-const mkOrt=()=>{const s=shop();return(['turk','sut','cay','lim'].reduce((a,k)=>a+mSv(k),0)+s.machine)/5};
-function gelis(){
-  const p=Math.pow(.6*(sv()-1)/(SV_ENUST-1)+.4*(mkOrt()-1)/4,1),t=GELIS*Math.pow(1.2/GELIS,p);
-  return Math.max(1,t*(fayda()===3?2/3:1)*(.9+Math.random()*.2));
-}
+/* geliş aralığı (sn): 1. seviyede 60, her seviyede 1,86 sn kısalır, 30. seviyede 6; altına düşmez */
+const gelis=()=>Math.max(6,(60-(sv()-1)*1.86)*(fayda()===3?2/3:1));
 const AYAK_EN=5;
 const sirada=()=>queue.length+bekle.reduce((a,g)=>a+(g.userData.masa?0:1),0);
 const ayakN=()=>[...queue,...bekle].reduce((a,g)=>a+(g.userData.ayak?1:0),0);
@@ -4414,7 +4411,7 @@ function masadaSiparis(g){
 /* garson işten ayrılırsa bekleyenler kasaya geçer */
 function masadanKasaya(){for(const g of masaL.splice(0)){const u=g.userData,s=u.masa;s.used=false;u.masa=null;u.gelen=null;if(u.masaBek){u.masaBek=false;standPose(u);u.blob.visible=true;g.position.set(s.via,0,s.z)}u.path=[];u.then=null;u.hx=null;if(sirada()<6)queue.push(g);else leave(g,g.position.z>-3?[]:CIKIS(g))}moveQueue()}
 function spawn(back=0){
-  const ic=!disSira.length&&yerVar();if(!ic&&disSira.length>=4)return false;
+  const ic=!disSira.length&&yerVar();if(!ic)return false; // masalar ve ayakta sıra doluyken müşteri gelmez
   const app=false; // uygulama siparişleri artık telefondan gelir
   const L=makeLook(Math.random()<.5);if(app){L.top=0xe8731a;L.kind='mont';L.skirt=false;L.bag=true;L.hat='kep';L.hatCol=0xe8731a;if(L.style==='scarf')L.style='pony'}
   const zg={};if(!app)zenginYap(zg,L);
@@ -4427,9 +4424,8 @@ function spawn(back=0){
   return true;
 }
 // ilk dört seviyede herkes tek gelir, gruplar 5. seviyede başlar; sabah ve öğlen grup ihtimali artar
-const GELIS=45;
 function spawnGroup(){
-  const v=lvl(),r=Math.random()+(yogun(8+G.dayT/60)>0?.15:0),n=v<5||r<.5||gelis()<5?1:r<.85?2:3;
+  const v=lvl(),r=Math.random()+(yogun(8+G.dayT/60)>0?.15:0),n=v<5||r<.5?1:r<.85?2:3;
   for(let k=0;k<n;k++)if(!spawn(k))break;
 }
 /* günün saatine göre geliş aralığı (sn): sabah ve öğlen kalabalık, akşamüstü sakin */
@@ -4991,7 +4987,7 @@ const gunNet=v=>{const i=Math.max(1,GNET.findIndex(a=>a[0]>=v)),[a,p]=GNET[i-1],
 const rekOdul=()=>Math.round(gunNet(sv())*(sv()<=10?.2:.4)/5)*5;
 let rekAcik=false,rekSay=0;
 function rekBtn(){
-  const b=$('rekBtn'),k=rekKalan(),y=k?`▶ ${G.money>=1e6||G.gems>=1e4?'':'Reklam izle '}+${rekOdul()} TL${k===1?` +${REKSON}💎`:''} (${k}/${ODL.gunluk})`:`Reklam hakkı bitti (0/${ODL.gunluk})`;
+  const b=$('rekBtn'),k=rekKalan(),y=k?`▶ ${G.money>=1e5||G.gems>=1e3?'':'Reklam izle '}+${rekOdul()} TL${k===1?` +${REKSON}💎`:''} (${k}/${ODL.gunluk})`:`Reklam hakkı bitti (0/${ODL.gunluk})`;
   if(b.textContent!==y)b.textContent=y;if(b.disabled===k>0)b.disabled=!k;
 }
 /* 5 saniyelik deneme reklamı: sayaç bitince true döner */
@@ -5021,6 +5017,7 @@ $('rekBtn').onclick=()=>{audio();reklamIzle('para')};
 $('uyeR').onclick=()=>{if(run){toast('Önce işlemi bitir');return}audio();openPanel('uyelik')};
 
 /* ---------- elmas: her yükseltme TL ya da elmasla ---------- */
+const SUBE_EL={sokak:300,cadde:600,avm:1150}; // şubelerin elmas fiyatı
 const ELM_OZEL={22500:120,45000:250};
 const elmasF=tl=>ELM_OZEL[tl]||Math.ceil(tl/200);
 /* iki düğme: TL ve elmas. a: işlem adı, x: neyin alınacağı; elmas: farklı fiyat gerekiyorsa */
@@ -5166,7 +5163,7 @@ async function girisYap(p='google'){
 }
 /* giriş sayfasından dönüş */
 /* yeni sürüm denetimi: sayfa telefonda eski kalmışsa kendini yeniler. Yüklerken surum.txt aynı sayı yapılır */
-const SURUM=43;let yeniS=0;
+const SURUM=44;let yeniS=0;
 async function surumBak(){
   if(!SUNA||yeniS)return;
   try{const r=await fetch('surum.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>SURUM))return;
@@ -5267,7 +5264,7 @@ const GUNMS=864e5,FAYDA=[
   {ic:'💰',ad:'Ekstra kazanç',is:'Bugün tüm kazancın %50 fazla'},
   {ic:'🤵',ad:'Bedava personel',is:'Bugün bir garson bedava çalışıyor'},
   {ic:'⚡',ad:'Hız günü',is:'Bugün makineler ve aletler %30 hızlı'},
-  {ic:'👥',ad:'Kalabalık günü',is:'Bugün müşteriler 40 saniyede bir geliyor'}
+  {ic:'👥',ad:'Kalabalık günü',is:'Bugün müşteriler daha sık geliyor'}
 ];
 const uyeGun=()=>{if(!G.uye)return 0;const g=Math.floor(Math.max(0,Date.now()-G.uye.bas)/GUNMS)+1;return g>30?0:g}; // 1-30, üye değilse 0
 /* "Reklamları kaldır": alındığı andan 30 gün boyunca yalnız gün sonu reklamı çıkmaz. G.rkal: başlangıç zamanı */
@@ -5492,7 +5489,7 @@ function tickShop(dt){
   if(!G.active)return;
   G.dayT+=dt;showStock();
   const hour=8+G.dayT/60;
-  if(G.dayT<720){spawnT-=dt;if(spawnT<=0){spawnT=gelis();spawnGroup()}}
+  if(G.dayT<720){spawnT-=dt;if(spawnT<=0&&yerVar()){spawnT=gelis();spawnGroup()}}
   else for(const g of disSira.slice())musteriGider(g);
   // içeride yer açılınca sıradaki ilk kişi girer
   girT-=dt;if(disSira.length&&girT<=0&&yerVar()){girT=.8;const g=disSira.shift();iceriAl(g);disDiz()}
@@ -5590,9 +5587,9 @@ function renderPanel(){
   }else if(panel==='sube'){
     title='Şubeler';const ok=lvl()>=5&&G.total>=150;
     h=`<p class="kasaP">Paran: <b>${fmt(G.money)} ₺</b> · <b>💎 ${fmt(G.gems)}</b></p>`+G.shops.map((q,i)=>`<div class="mk"><div class="mkO"><b>${q.name}</b><small>${LOC[q.loc].n}</small></div>${i===G.cur?'<span class="tm">Buradasın</span>':btn('switch','Geç',i)}</div>`).join('');
-    const L=['balat','sokak','cadde','avm'].filter(k=>!G.shops.some(q=>q.loc===k));
+    const L=['sokak','cadde','avm'].filter(k=>!G.shops.some(q=>q.loc===k));
     if(L.length&&!ok)h+=`<p>Yeni şube için: Seviye 5 ${lvl()>=5?'✓':`(şu an ${sv()})`} · 150 satış ${G.total>=150?'✓':`(şu an ${G.total})`}</p>`;
-    h+=L.map(k=>`<div class="mk"><div class="mkO"><b>${LOC[k].n}</b><small>Kira ${LOC[k].rent} ₺/gün · kazanç x${LOC[k].mult}</small><small>${k==='sokak'?'Sadık, sabırlı müşteri':k==='cadde'?'Aceleci kalabalık':k==='avm'?'Tatlı ve soğuk içecek sever':'Mahalle müşterisi'}</small></div>${ok?ikiD('branch',k,LOC[k].cost):`<span class="kl">${fmt(LOC[k].cost)} ₺</span>`}</div>`).join('')+'<p>Oyunda toplam 4 şube var.</p>';
+    h+=L.map(k=>`<div class="mk"><div class="mkO"><b>${LOC[k].n}</b><small>Kira ${LOC[k].rent} ₺/gün · kazanç x${LOC[k].mult}</small><small>${k==='sokak'?'Sadık, sabırlı müşteri':k==='cadde'?'Aceleci kalabalık':'Tatlı ve soğuk içecek sever'}</small></div><div class="ikiD sbD"><button data-a="branch" data-x="${k}|tl" class="${ok&&G.money>=LOC[k].cost?'al':'yok'}">₺ ile Al<small>${fmt(LOC[k].cost)} ₺</small></button><button data-a="branch" data-x="${k}|el" class="${ok&&G.gems>=SUBE_EL[k]?'elm':'yok'}">💎 ile Al<small>${fmt(SUBE_EL[k])} elmas</small></button></div></div>`).join('')+'<p>Oyunda toplam 4 şube var.</p>';
   }else if(panel==='makine'){
     title='Makine dükkanı';h=`<p class="kasaP">Paran: <b>${fmt(G.money)} ₺</b> · <b>💎 ${G.gems}</b></p>`+ymPanel();
     for(const k in MAK){
@@ -5687,8 +5684,9 @@ const ACT={
   switch:x=>{
     if(+x===G.cur||!G.shops[+x])return;if(run||busy){toast('Önce işlemi bitir');return}
     if(G.active&&queue.length+bekle.length+masaL.length+uygL.length&&performance.now()-subeOn>5000){subeOn=performance.now();toast('İçerideki müşteriler gider. Geçmek için yeniden dokun.',4000);return}
-    subeOn=-1e5;G.cur=+x;clearShop();applyShop();if(G.active)spawnT=1.5;toast(shop().name+' · '+LOC[shop().loc].n)},
-  branch:x=>{const [k,el]=ayir(x);if(G.shops.some(q=>q.loc===k))return;if(lvl()<5||G.total<150){toast('Seviye 5 ve 150 satış gerekli');return}if(!ode(LOC[k].cost,el))return;
+    subeOn=-1e5;G.cur=+x;clearShop();applyShop();spawnT=0;toast(shop().name+' · '+LOC[shop().loc].n)},
+  branch:x=>{const [k,el]=ayir(x);if(G.shops.some(q=>q.loc===k))return;if(lvl()<5||G.total<150){beep(200,.2);toast(`Seviye 5 ve 150 satış gerekli. Şu an seviye ${sv()}, ${G.total} satış.`,3000);return}
+    const ek=el?SUBE_EL[k]-G.gems:LOC[k].cost-G.money;if(ek>0){beep(200,.2);toast(el?`Elmasın yetmiyor, ${fmt(ek)} 💎 eksik`:`Paran yetmiyor, ${fmt(ek)} ₺ eksik`,3000);return}if(!ode(LOC[k].cost,el,SUBE_EL[k]))return;
     G.shops.push(newShop(k,'Bir Fincan Hayal'));if(G.active){toast(`${LOC[k].n} şuben açıldı. Gitmek için “Geç”e dokun.`,3500);return}
     G.cur=G.shops.length-1;clearShop();applyShop();toast('Yeni şube açıldı. Makine, masa ve dekor sıfırdan.',3500)},
   bak:id=>{onizle=id==='ben'?'':id;setPreview(true)},
