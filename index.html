@@ -46,7 +46,7 @@ button.need{border-color:#e7a84a;box-shadow:inset 0 0 0 1px #e7a84a}
 #phBtn{position:fixed;left:10px;bottom:122px;font-size:12px;padding:7px 10px;background:rgba(14,16,19,.85)}
 #phBtn.walk{left:auto;right:14px;bottom:44px}
 #phone{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
-.ph{width:100%;max-width:360px;max-height:92%;overflow:auto;background:#15181c;border:2px solid #3a4049;border-radius:26px;padding:16px 14px}
+.ph{width:100%;max-width:360px;max-height:92%;max-height:min(92%,calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#7d8792 transparent;background:#15181c;border:2px solid #3a4049;border-radius:26px;padding:16px 14px}
 .ph header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #2b3037}
 .row small{display:block;color:#a9a59d;font-size:12px}
@@ -5166,7 +5166,7 @@ async function girisYap(p='google'){
 }
 /* giriş sayfasından dönüş */
 /* yeni sürüm denetimi: sayfa telefonda eski kalmışsa kendini yeniler. Yüklerken surum.txt aynı sayı yapılır */
-const SURUM=42;let yeniS=0;
+const SURUM=43;let yeniS=0;
 async function surumBak(){
   if(!SUNA||yeniS)return;
   try{const r=await fetch('surum.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>SURUM))return;
@@ -5456,7 +5456,7 @@ function checkGoals(){
 function startDay(){
   if(G.summary){openPanel('summary');return}
   if(G.active)return;
-  G.active=true;if(!G.tasks||G.tasks.day!==G.day)makeTasks();spawnT=0;save();toast(`Gün ${G.day} başladı`);
+  if(masaYen){masaYen=false;clearShop();applyShop()}G.active=true;if(!G.tasks||G.tasks.day!==G.day)makeTasks();spawnT=0;save();toast(`Gün ${G.day} başladı`);
 }
 function endDay(){
   const s=shop(),t=G.today,L=LOC[s.loc];
@@ -5510,7 +5510,7 @@ function tickShop(dt){
 }
 
 /* ---------- paneller ---------- */
-let elOnay='';let panel=null,preview=null;
+let subeOn=-1e5,masaYen=false;let elOnay='';let panel=null,preview=null;
 const cart={};
 const btn=(a,label,arg='',cls='')=>`<button data-a="${a}" data-x="${arg}" class="${cls}">${label}</button>`;
 const row=(title,sub,right='')=>`<div class="row"><div>${title}<small>${sub}</small></div>${right}</div>`;
@@ -5571,7 +5571,7 @@ function renderPanel(){
   const s=shop();let h='',title='';
   if(panel==='menu'){
     title='Menü';
-    h=['supply:📱 Toptancı','makine:⚙️ Makine dükkanı','icecek:☕ Ürün menüsü','eleman:👥 Elemanlar','uyelik:👑 Aylık üyelik','shop:🏪 Dükkan ve dekor','tasks:🎯 Görevler','profile:👤 Profil ve rozetler','char:🧍 Karakter','gems:💎 Elmas mağazası','rank:🏆 Sıralama ve ziyaret'].map(x=>{const [a,l]=x.split(':');return btn('open',l,a,'wide')}).join('')+btn('music',musicOn?'🔊 Müzik açık':'🔇 Müzik kapalı','','wide')+(cust||aktif?btn('cancel','Bu müşteriyi gönder (iptal)','','wide'):'');
+    h=['supply:📱 Toptancı','makine:⚙️ Makine dükkanı','icecek:☕ Ürün menüsü','eleman:👥 Elemanlar','uyelik:👑 Aylık üyelik','shop:🏪 Dükkan ve dekor','sube:🏙️ Şubeler','tasks:🎯 Görevler','profile:👤 Profil ve rozetler','char:🧍 Karakter','gems:💎 Elmas mağazası','rank:🏆 Sıralama ve ziyaret'].map(x=>{const [a,l]=x.split(':');return btn('open',l,a,'wide')}).join('')+btn('music',musicOn?'🔊 Müzik açık':'🔇 Müzik kapalı','','wide')+(cust||aktif?btn('cancel','Bu müşteriyi gönder (iptal)','','wide'):'');
   }else if(panel==='supply'){
     title='Toptancı';
     const T=sepetT(),A=Math.round(T*1.5);
@@ -5586,8 +5586,13 @@ function renderPanel(){
     h+=row('Masa',`${roundTables(s)+1}/8`,s.tables<2?ikiD('table','m',s.tables*1800):'Dolu');
     h+=btn('open','👥 Eleman tut','eleman','wide');
     h+='<p>Duvar rengi</p>'+dekorSatir('wall',WALLS,s)+'<p>Masa sandalye</p>'+dekorSatir('chair',CHAIRS,s);
-    h+='<p>Şubeler</p>'+G.shops.map((q,i)=>row(q.name,LOC[q.loc].n,i===G.cur?'Buradasın':btn('switch','Geç',i))).join('');
-    h+=['sokak','cadde','avm'].filter(k=>!G.shops.some(q=>q.loc===k)).map(k=>row(LOC[k].n,`Kira ${LOC[k].rent} ₺/gün · kazanç x${LOC[k].mult} · ${k==='sokak'?'sadık, sabırlı müşteri':k==='cadde'?'aceleci kalabalık':'tatlı ve soğuk içecek sever'}<br>Seviye 5 ve 150 satış gerekir`,ikiD('branch',k,LOC[k].cost))).join('');
+    h+=btn('open',`🏙️ Şubeler (${G.shops.length}/4)`,'sube','wide');
+  }else if(panel==='sube'){
+    title='Şubeler';const ok=lvl()>=5&&G.total>=150;
+    h=`<p class="kasaP">Paran: <b>${fmt(G.money)} ₺</b> · <b>💎 ${fmt(G.gems)}</b></p>`+G.shops.map((q,i)=>`<div class="mk"><div class="mkO"><b>${q.name}</b><small>${LOC[q.loc].n}</small></div>${i===G.cur?'<span class="tm">Buradasın</span>':btn('switch','Geç',i)}</div>`).join('');
+    const L=['balat','sokak','cadde','avm'].filter(k=>!G.shops.some(q=>q.loc===k));
+    if(L.length&&!ok)h+=`<p>Yeni şube için: Seviye 5 ${lvl()>=5?'✓':`(şu an ${sv()})`} · 150 satış ${G.total>=150?'✓':`(şu an ${G.total})`}</p>`;
+    h+=L.map(k=>`<div class="mk"><div class="mkO"><b>${LOC[k].n}</b><small>Kira ${LOC[k].rent} ₺/gün · kazanç x${LOC[k].mult}</small><small>${k==='sokak'?'Sadık, sabırlı müşteri':k==='cadde'?'Aceleci kalabalık':k==='avm'?'Tatlı ve soğuk içecek sever':'Mahalle müşterisi'}</small></div>${ok?ikiD('branch',k,LOC[k].cost):`<span class="kl">${fmt(LOC[k].cost)} ₺</span>`}</div>`).join('')+'<p>Oyunda toplam 4 şube var.</p>';
   }else if(panel==='makine'){
     title='Makine dükkanı';h=`<p class="kasaP">Paran: <b>${fmt(G.money)} ₺</b> · <b>💎 ${G.gems}</b></p>`+ymPanel();
     for(const k in MAK){
@@ -5673,14 +5678,19 @@ const ACT={
   mak:x=>{const [k,el]=ayir(x),v=mSv(k),f=MFIYAT[v-1];if(v>4)return;
     if(dolu[k].some(Boolean)){toast('Makine şu an çalışıyor, iş bitince yükselt');return}
     if(ode(f,el,MELMAS[v-1]))yukselt(k)},
-  table:x=>{const s=shop(),el=ayir(x)[1];if(queue.length+bekle.length+masaL.length||SEATS.some(q=>q.used)){toast('Dükkan boşken ekle');return}if(s.tables<2&&ode(s.tables*1800,el)){s.tables++;applyShop()}},
+  table:x=>{const s=shop(),el=ayir(x)[1];if(s.tables<2&&ode(s.tables*1800,el)){s.tables++;masaKur()}},
   elTut:x=>{const [k,el]=ayir(x),e=EL[k];if(G.el[k])return;if(!ode(e.fee,el))return;elBasla(k)},
   elGeri:k=>{if(G.el[k]||!(G.elHak>0))return;G.elHak--;elBasla(k)},
   elCik:k=>{const t=performance.now();if(t-elT<900)return;elT=t;if(elOnay!==k){elOnay=k;return}elOnay='';elYaz(k,false);if(!(k==='garson'&&fayda()===1))elCikar(k);updateMenu();toast(`${EL[k].n} işten ayrıldı. ${zamT()?`Fiyatlar şimdi %${zamY()} zamlı`:'Fiyatlar zamsız haline döndü'}`,3000)},
   wall:x=>{const s=shop(),[a,el]=ayir(x),i=+a;if(!s.owned['w'+i]){if(!ode(WALLS[i][2],el))return;s.owned['w'+i]=1}s.wall=i;plaster.color.set(WALLS[i][0])},
-  chair:x=>{const s=shop(),[a,el]=ayir(x),i=+a;if(SEATS.some(q=>q.used)){toast('Masalar boşalınca değiştir');return}if(!s.owned['c'+i]){if(!ode(CHAIRS[i][2],el))return;s.owned['c'+i]=1}s.chair=i;applyShop()},
-  switch:x=>{if(G.active){toast('Gün bitince şube değiştirebilirsin');return}G.cur=+x;clearShop();applyShop();toast(shop().name)},
-  branch:x=>{const [k,el]=ayir(x);if(G.active){toast('Gün bitince açabilirsin');return}if(lvl()<5||G.total<150){toast('Seviye 5 ve 150 satış gerekli');return}if(!ode(LOC[k].cost,el))return;G.shops.push(newShop(k,'Bir Fincan Hayal'));G.cur=G.shops.length-1;clearShop();applyShop();toast('Yeni şube açıldı. Makine, masa ve dekor sıfırdan.',3500)},
+  chair:x=>{const s=shop(),[a,el]=ayir(x),i=+a;if(!s.owned['c'+i]){if(!ode(CHAIRS[i][2],el))return;s.owned['c'+i]=1}s.chair=i;masaKur()},
+  switch:x=>{
+    if(+x===G.cur||!G.shops[+x])return;if(run||busy){toast('Önce işlemi bitir');return}
+    if(G.active&&queue.length+bekle.length+masaL.length+uygL.length&&performance.now()-subeOn>5000){subeOn=performance.now();toast('İçerideki müşteriler gider. Geçmek için yeniden dokun.',4000);return}
+    subeOn=-1e5;G.cur=+x;clearShop();applyShop();if(G.active)spawnT=1.5;toast(shop().name+' · '+LOC[shop().loc].n)},
+  branch:x=>{const [k,el]=ayir(x);if(G.shops.some(q=>q.loc===k))return;if(lvl()<5||G.total<150){toast('Seviye 5 ve 150 satış gerekli');return}if(!ode(LOC[k].cost,el))return;
+    G.shops.push(newShop(k,'Bir Fincan Hayal'));if(G.active){toast(`${LOC[k].n} şuben açıldı. Gitmek için “Geç”e dokun.`,3500);return}
+    G.cur=G.shops.length-1;clearShop();applyShop();toast('Yeni şube açıldı. Makine, masa ve dekor sıfırdan.',3500)},
   bak:id=>{onizle=id==='ben'?'':id;setPreview(true)},
   set:x=>{onizle='';const [k,v]=x.split(':');G.char[k]=k==='style'?v:k==='f'?v==='1':+v;G.special='';setPreview(true)},
   special:x=>{const [id,el]=ayir(x),q=SPECIALS.find(a=>a.id===id);if(G.special===id)G.special='';else{if(!G.specials.includes(id)){if(!ode(q.gem*200,el,q.gem))return;G.specials.push(id)}G.special=id}onizle=null;setPreview(true)},
@@ -5690,13 +5700,15 @@ const ACT={
   rankBy:x=>{rankBy=x;if(SUNA)sunSira()},
   giris:p=>girisYap(p),cikis:()=>cikis(false),hesapSil:()=>cikis(true),arkEkle:()=>arkEkle(),arkCik:i=>arkCik(i),kayitKop:()=>kayitKutu(true),kayitYap:()=>kayitKutu(false),
   visit:x=>{
-    if(G.active){toast('Ziyaret için gün bitmeli');return}
+    if(G.active){toast('Ziyaret için gün bitmeli. Gün özetinde “Kapat”a bas, sonra ziyaret et.',3600);return}
     visiting=String(x)[0]==='a'?arkL[+x.slice(1)]:rivals()[+x];if(!visiting)return;const mk=visiting.mk||clamp(visiting.lv,1,5);closePanel();clearShop();
     applyShop({name:visiting.n,wall:visiting.wall,chair:visiting.chair,tables:visiting.tables,loc:visiting.loc,machine:mk,mak:{turk:mk,sut:mk,cay:mk,lim:mk}});
     mode='walk';player.x=-.75;player.z=4.6;player.yaw=.07;player.pitch=.05;doorOpen=true;$('visit').classList.remove('hide');refresh();
   },
   newDay:()=>{yeniGun()}
 };
+/* masalarda oturan varsa yeni düzen, gün başında kurulur */
+function masaKur(){if(queue.length+bekle.length+masaL.length||SEATS.some(q=>q.used)){masaYen=true;toast('Alındı. Yarın sabah yerine konur.',2600)}else applyShop()}
 function clearShop(){uygSifir();tesGor=false;tesSec=null;topBitir(false);ekipSifir();kirliSil();SEATS.forEach(q=>q.used=false);[...queue,...bekle,...disSira,...masaL].forEach(g=>removeActor(g));masaL.length=queue.length=bekle.length=disSira.length=0;actors.slice().forEach(g=>{if(g.userData.sit){g.userData.sit.onTable.forEach(sil);removeActor(g)}});stains.slice().forEach(m=>{scene.remove(m)});stains.length=0;cust=null;steps=[];si=0;bubble='';custState='gap';resetTools()}
 $('modal').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;audio();beep(660,.04);ACT[b.dataset.a](b.dataset.x);if(panel){const sc=$('mCard').scrollTop;renderPanel();$('mCard').scrollTop=sc}showStock();save()});
 $('mClose').onclick=()=>closePanel();
